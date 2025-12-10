@@ -1,213 +1,154 @@
-ROS2 Practice Workspace (Humble Hawksbill)
 
-This repository contains my practice ROS2 packages created while learning the ROS2 Humble Beginner Tutorials.
-All examples use Python (rclpy) and cover publishers, subscribers, services, parameters, and custom interfaces. I'm also including the questions I made ChatGpt to generate for me as practice and the packages are written as the solutions to those questions. 
 
-📁 Directory Structure
+# ROS2 Practice Workspace (Humble Hawksbill)
+
+![ROS2 Humble](https://img.shields.io/badge/ROS2-Humble-blue.svg) ![Python](https://img.shields.io/badge/Python-3.10-yellow.svg) ![Build](https://img.shields.io/badge/build-colcon-green.svg)
+
+This repository serves as a portfolio of practice packages created while learning **ROS2 Humble**. All examples are written in **Python (`rclpy`)** and cover core concepts such as publishers, subscribers, services, parameters, and custom interfaces.
+
+Each package in this workspace was developed as a solution to specific **practice challenges** generated to test understanding of ROS2 fundamentals.
+
+## 📁 Directory Structure
+
+```text
 src/
-├── pub_sub/                # publisher & subscriber practice
-├── parameters_practice/    # parameters + dynamic parameter callback example
-├── led_controller/         # service server + client practice (SetBool)
-└── custom_interfaces/      # custom msg/srv interface definitions
+├── pub_sub/                # Basic Publisher & Subscriber implementation
+├── parameters_practice/    # Parameters, dynamic callbacks, and launch files
+├── led_controller/         # Service Server & Client (SetBool)
+└── custom_interfaces/      # Custom msg/srv interface definitions
+```
 
+## 🛠️ Prerequisites
 
-Each package is a standalone ROS2 package and can be built/run individually.
+*   **OS:** Ubuntu 22.04 LTS (Jammy Jellyfish)
+*   **ROS Version:** ROS2 Humble Hawksbill
+*   **Language:** Python 3.10
+*   **Build Tool:** Colcon
 
-🚀 How to Build
-cd <your_workspace>
-colcon build
-source install/setup.bash
+## 🚀 How to Build
 
-1️⃣ Publisher and Subscriber (pub_sub)
+1.  Navigate to your workspace root:
+    ```bash
+    cd ~/ros2_ws  # or your workspace name
+    ```
+2.  Build the packages:
+    ```bash
+    colcon build
+    ```
+3.  Source the overlay:
+    ```bash
+    source install/setup.bash
+    ```
 
-Question:
-Create a ROS2 Python package that publishes a random integer between 20 and 30 every 2 seconds on a topic named /number.
-Create a subscriber node that listens to /number, prints the received value, and logs whether it is even or odd.
+---
 
-Requirements:
+## 📦 Packages & Practice Challenges
 
-Use example_interfaces/msg/Int64
+Below are the descriptions of the challenges solved in this repository and instructions on how to run them.
 
-Publisher publishes every 2 seconds
+### 1️⃣ Publisher & Subscriber (`pub_sub`)
 
-Subscriber prints:
+**The Challenge:**
+Create a publisher that generates a random integer (20–30) every 2 seconds on topic `/number`. Create a subscriber that prints the value and logs if it is EVEN or ODD.
 
-“Received number: X”
+**Implementation Details:**
+*   Uses `example_interfaces/msg/Int64`.
+*   Nodes run in separate executables.
 
-“Number is EVEN/ODD”
+**Run Examples:**
+```bash
+# Terminal 1
+ros2 run pub_sub number_publisher
 
-Both nodes run in separate executables
+# Terminal 2
+ros2 run pub_sub number_subscriber
+```
 
-2️⃣ Service and Client (led_controller) — Using SetBool.srv
+---
 
-Question:
-Create a service server using example_interfaces/srv/SetBool named /set_led.
-The server maintains an internal boolean LED state:
+### 2️⃣ Service Server & Client (`led_controller`)
 
-True → LED ON
+**The Challenge:**
+Implement a Service Server using `example_interfaces/srv/SetBool` to control an internal LED state.
+*   **Server:** Maintains state (True/False). Returns success message.
+*   **Client:** Accepts CLI arguments (`on` / `off`) and sends the request.
 
-False → LED OFF
+**Run Examples:**
+```bash
+# Terminal 1: Start Server
+ros2 run led_controller led_server
 
-When a client sends a request:
-
-Update the LED state
-
-Log: “LED turned ON” or “LED turned OFF”
-
-Return:
-
-success = True
-
-message = "LED is now ON/OFF"
-
-Create a client that accepts the command-line argument:
-
-on / off
-
-
-Examples:
-
+# Terminal 2: Send Request
 ros2 run led_controller led_client on
+# Output: "LED turned ON"
+
 ros2 run led_controller led_client off
+# Output: "LED turned OFF"
+```
 
+---
 
-The client prints the server response.
+### 3️⃣ Custom Interfaces (`custom_interfaces`)
 
-3. Customer interfaces
-3. Custom Interfaces (Messages) Practice Question
+**The Challenge:**
+Practice the full pipeline of creating custom messages, modifying `CMakeLists.txt`/`package.xml`, and importing them in Python.
 
-Goal: Practice creating and using custom ROS2 message types and working with interface build steps.
-
-Task
-
-Create a new ROS2 package named more_interfaces (similar to the ROS2 tutorials).
-
-Inside the package, create a msg/ directory and add a custom message file:
-
-Student.msg
-
+**Message Definition (`Student.msg`):**
+```text
 string name
 int32 age
 float32 gpa
+```
 
+**Implementation Details:**
+*   **Publisher:** Publishes a hardcoded `Student` message every second.
+*   **Subscriber:** Listens and prints formatted student data.
 
-Update package.xml and CMakeLists.txt to enable message generation (as done in the official tutorials).
+**Run Examples:**
+```bash
+# Verify Interface
+ros2 interface show custom_interfaces/msg/Student
 
-Implement two Python nodes:
+# Run Nodes (After building)
+ros2 run custom_interfaces student_publisher
+ros2 run custom_interfaces student_listener
+```
 
-student_publisher.py — publishes one hardcoded Student message every second
+---
 
-student_listener.py — subscribes and prints the message in a formatted way
+### 4️⃣ Parameters & Callbacks (`parameters_practice`)
 
-Build the workspace, source it, and run both nodes.
+**The Challenge:**
+Create a node `temperature_monitor` that demonstrates dynamic parameter usage.
+*   **Parameters:** `warning_threshold` (double), `unit` (string: "C" or "F").
+*   **Logic:** Generate random temp. If `unit` is "F", convert it. If temp > threshold, print **WARNING**.
+*   **Callbacks:** Reject invalid units or negative thresholds dynamically.
 
-Skills Practiced
-
-Creating and using custom .msg interfaces
-
-Updating ROS2 build configuration
-
-Importing auto-generated message modules in Python
-
-Publisher/subscriber communication using custom message types
-
-
-4. parameters
-🧪 Practice Question — ROS2 Parameters (Python)
-Task
-
-Create a ROS2 Python node named temperature_monitor that demonstrates parameter declaration, use, and dynamic updates.
-
-1. Declare Parameters on Startup
-
-Your node must declare:
-
-warning_threshold  (double, default = 40.0)
-unit               (string, default = "C")
-
-2. Node Behavior
-
-Every 1 second, the node should:
-
-Generate a random temperature between 20–60°C
-
-Convert the value to Fahrenheit only if unit == "F"
-
-Print the current temperature
-
-If the temperature exceeds warning_threshold, print a WARNING message
-
-3. Support Dynamic Parameter Updates
-
-Your node must react live to parameter changes using:
-
-ros2 param set /temperature_monitor unit "F"
-ros2 param set /temperature_monitor warning_threshold 100.0
-
-4. Required Implementation Details
-
-Your node should include:
-
-Parameter declaration using self.declare_parameter()
-
-Parameter retrieval using self.get_parameter()
-
-A periodic timer callback
-
-Optional: A parameter validation callback using
-add_on_set_parameters_callback(), rejecting invalid values:
-
-Reject:
-
-Any unit value not "C" or "F"
-
-Any warning_threshold that is not positive
-
-5. Extra Challenge (Optional)
-
-Create a launch file that:
-
-Sets unit to "F"
-
-Sets warning_threshold to 104.0
-
-Starts the temperature_monitor node automatically
-
-
-▶️ How to Run Examples
-Publisher Node (pub_sub package)
-ros2 run pub_sub number_publisher
-
-Service Server (led_controller package)
-ros2 run led_controller led_server
-
-Parameter Node (parameters_practice)
+**Run Examples:**
+```bash
+# Run the node
 ros2 run parameters_practice temperature_monitor
 
-🧩 Custom Interfaces Example
+# Dynamic Updates (in another terminal)
+ros2 param set /temperature_monitor unit "F"
+ros2 param set /temperature_monitor warning_threshold 100.0
+```
 
-The custom_interfaces package defines custom messages and services.
+**Launch File Challenge:**
+A launch file is included to start the node with pre-configured parameters (`unit="F"`, `warning_threshold=104.0`).
+```bash
+ros2 launch parameters_practice temperature_launch.py
+```
 
-After building:
+---
 
-ros2 interface show custom_interfaces/msg/<MessageName>
+## 📚 Concepts Covered
 
-📚 Topics Covered
+This workspace demonstrates proficiency in the following ROS2 areas:
 
-✔ ROS2 Python nodes (rclpy)
-✔ Publishers & Subscribers
-✔ Services & Clients
-✔ Custom Interfaces (.msg/.srv)
-✔ Parameters & dynamic parameter callbacks
-✔ Launch files
-✔ Good ROS2 package structure
-
-📜 Requirements
-
-ROS2 Humble
-
-Python 3.10
-
-colcon
-
-Ubuntu 22.04
+*   ✅ **ROS2 Python Client Library (`rclpy`)**
+*   ✅ **Node Communication:** Topics (Pub/Sub) & Services (Client/Server)
+*   ✅ **Interface Management:** Creating and building custom `.msg` and `.srv` files
+*   ✅ **Parameter Server:** Declaration, retrieval, and `add_on_set_parameters_callback` validation
+*   ✅ **Launch System:** Starting nodes with configuration via Python launch files
+*   ✅ **Package Structure:** Adhering to ROS2 best practices (`package.xml`, `setup.py`)
