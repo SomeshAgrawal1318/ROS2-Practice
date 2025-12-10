@@ -1,0 +1,17 @@
+# ROS2 build files
+build/
+install/
+log/
+.colcon/
+
+# Python cache
+**/__pycache__/
+*.pyc
+
+# IDE files
+.vscode/
+.idea/
+
+# Virtual envs
+venv/
+.env/
