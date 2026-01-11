@@ -1,0 +1,13 @@
+# Goal
+string wash_mode
+
+---
+# Result
+bool success
+string final_state
+string message
+
+---
+# Feedback
+int32 time_elapsed_sec
+string current_stage
